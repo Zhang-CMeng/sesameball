@@ -22,12 +22,13 @@ uv sync --frozen
 .venv/bin/python desktop/verify.py
 ```
 
-这些脚本使用预设模型响应或本地测试数据，只验证程序流程。真实模型的修复成功率和检索准确率需要独立评测。
+完整运行桌面回归需要将源码放在 Windows 盘符目录，并在 WSL 中执行。详见[离线验证记录与已知限制](docs/VALIDATION.md)。这些脚本使用预设模型响应或本地测试数据，只验证程序流程。真实模型的修复成功率和检索准确率需要独立评测。
 
 ## 使用限制
 
 仅在可信本机和授权仓库中运行。Web 版命令工具具有本机权限。远程模型可能收到代码、历史消息和工具输出。请在本地配置密钥，勿提交会话或模型配置。
 
-桌面版目前依赖 Windows 和 WSL Ubuntu，启动路径见 [desktop.py](desktop/desktop.py)。仓库只提供源码，构建前需准备 Windows 端 PySide6、Pillow 和 PyInstaller 环境。
+桌面版目前依赖 Windows 和 WSL Ubuntu，启动路径见 [desktop.py](desktop/desktop.py)。仓库只提供源码，构建前需准备 Windows 端 PySide6 和 PyInstaller 环境。
 
 [项目学习手册](docs/SESAMEBALL-STUDY.md)
+
