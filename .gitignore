@@ -1,0 +1,28 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local secrets and session data
+.env
+.env.*
+!.env.example
+sesameball_config.json
+sesameball_memory.db*
+sesameball_store.json
+sessions.json
+node_modules/
+.vscode/
+
+/test.py
+/test_loop.py
+*.db*
+*.sqlite*
+*.pem
+*.key

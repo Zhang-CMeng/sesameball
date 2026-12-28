@@ -1,0 +1,14 @@
+.desktop-env/
+.uvcache/
+.ruff_cache/
+.pibuild/
+.venv/
+__pycache__/
+build/
+dist/
+*.spec
+*.log
+ui-result.txt
+.env*
+*.sqlite*
+settings.json
