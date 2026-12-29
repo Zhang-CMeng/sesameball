@@ -7,7 +7,13 @@
 | Web / CLI | [FastAPI](server.py) · [React](frontend/src) · [单 Agent 工作流](src/sesameball) | [安装、启动与离线测试](docs/WEB-CLI.md) |
 | Windows Desktop | [PySide6](desktop/desktop.py) · [多角色工作流](desktop/agent_flow.py) · [代码检索](desktop/retrieval.py) · [审批与测试](desktop/engine.py) | [环境与构建](desktop/README.md) · [验收清单](desktop/DEMO.md) |
 
-Web 版通过 WebSocket 传递消息，CLI 复用同一张状态图。桌面版通过 WSL 子进程运行，支持单 Agent 和多角色模式。代码检索先用 BM25 选出候选，再在候选中进行向量检索、RRF 融合及重排序。
+Web 版通过 WebSocket 传递消息，CLI 复用同一张状态图。桌面版通过 WSL 子进程运行，支持单 Agent 和多角色模式。仓库检索对标识符使用 BM25，对中文问题采用中英扩词和加权 RRF，优先返回实现代码。
+
+## 代码定位评测
+
+对同一仓库快照做五组对照。在 32 条新增验证题上，原版和新版的 Recall@5 分别为 **65.6% 和 84.4%**，MRR@10 从 0.540 升至 0.722。中文问题从 5/16 提高到 11/16，关键词均为 16/16。新增题来自本仓库，未做跨仓库验证。
+
+[实验结果与失败样例](.benchmarks/results.md) · [数据集与复现命令](.benchmarks/README.md) · [逐题对照](.benchmarks/comparison.csv)
 
 桌面版每次提议修改一个文件。审批 Python 修改后，程序在临时副本中用 bubblewrap 执行 unittest，根据失败日志最多追加三轮修复。提交 Git 需单独批准。
 

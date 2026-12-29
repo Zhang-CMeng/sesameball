@@ -1,0 +1,16 @@
+desktop/desktop.py	486	Path write_text join lines	桌面窗口里把对话记录导出到磁盘的代码在哪？
+desktop/desktop.py	424	QFileDialog getExistingDirectory	从界面弹出文件夹选择框让用户挑项目是怎么做的？
+desktop/desktop.py	108	timer timeout proc kill	界面等待后台进程超时后怎么强制结束它？
+desktop/retrieval.py	104	hashlib file_digest sha256	程序如何判断下载的模型文件内容有没有损坏？
+desktop/retrieval.py	51	initdb PG_VERSION	第一次启动本地向量库时在哪里初始化数据库目录？
+desktop/retrieval.py	110	intra_op_num_threads	本地推理时在哪设置每个算子能用的线程数？
+src/sesameball/services/llm_factory.py	39	os.getenv DEEPSEEK_API_KEY	没有模型配置文件时从哪读取默认密钥？
+src/sesameball/graph/state.py	7	Annotated add_messages	图状态中的对话消息用什么规则合并？
+src/sesameball/tools/file_tools.py	40	enumerate lines 500	读源码工具对返回的行数有什么限制？
+src/sesameball/tools/file_tools.py	64	os.makedirs exist_ok	写文件时父目录还不存在怎么办？
+server.py	26	aiosqlite.connect DB_PATH	服务启动时在哪异步建立会话数据库连接？
+frontend/src/components/ChatInput.tsx	44	onKeyDown Enter handleSend	网页输入框怎么监听回车来发送问题？
+frontend/src/components/ChatArea.tsx	14	scrollIntoView bottomRef	新消息来了聊天区如何自动滚动到底部？
+frontend/src/components/Sidebar.tsx	35	fetch sessions DELETE	在侧边栏点删除聊天后哪里发起了网络请求？
+frontend/src/components/ApprovalModal.tsx	23	onClick onReject	网页审批弹窗里的拒绝按钮绑定了什么操作？
+frontend/src/components/ChatInput.tsx	25	setEnableSearch enableSearch	输入区里切换联网搜索开关的逻辑在哪里？

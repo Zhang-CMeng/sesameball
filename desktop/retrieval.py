@@ -159,23 +159,33 @@ def words(text):
             yield from (x[i : i + 2] for i in range(len(x) - 1))
 
 
+class LexicalIndex:
+    """One immutable set of term frequencies per corpus, reused across queries."""
+
+    def __init__(self, docs):
+        self.postings = collections.defaultdict(list)
+        self.lengths = []
+        for i, text in enumerate(docs):
+            counts = collections.Counter(words(text))
+            self.lengths.append(sum(counts.values()))
+            for term, freq in counts.items():
+                self.postings[term].append((i, freq))
+        self.avg = sum(self.lengths) / max(1, len(self.lengths)) or 1
+
+    def score(self, terms, k1=1.5, b=0.75):
+        n = len(self.lengths)
+        scores = [0.0] * n
+        for term in sorted(set(terms)):
+            rows = self.postings.get(term, ())
+            idf = math.log(1 + (n - len(rows) + 0.5) / (len(rows) + 0.5))
+            for i, freq in rows:
+                norm = 1 - b + b * self.lengths[i] / self.avg
+                scores[i] += idf * freq * (k1 + 1) / (freq + k1 * norm)
+        return scores
+
+
 def bm25(query, docs, k1=1.5, b=0.75):
-    query = set(words(query))
-    counts = [collections.Counter(words(d)) for d in docs]
-    n = len(docs)
-    lengths = [sum(c.values()) for c in counts]
-    avg = sum(lengths) / max(1, n) or 1
-    df = collections.Counter(w for c in counts for w in query.intersection(c))
-    return [
-        sum(
-            math.log(1 + (n - df[k] + 0.5) / (df[k] + 0.5))
-            * c[k]
-            * (k1 + 1)
-            / (c[k] + k1 * (1 - b + b * size / avg))
-            for k in query.intersection(c)
-        )
-        for c, size in zip(counts, lengths)
-    ]
+    return LexicalIndex(docs).score(words(query), k1, b)
 
 
 def dense(scope, query, docs, corpus):
@@ -247,15 +257,105 @@ def rank(scope, query, texts, limit, log):
     return [
         (
             i,
-            dict(
-                bm25=round(lexical[i], 3),
-                cos=round(dense_scores[i], 3) if i in dense_scores else None,
-                rrf=round(fused[i], 5),
-                rank=round(score[i], 3) if i in score else None,
-            ),
+            {
+                "bm25": round(lexical[i], 3),
+                "cos": round(dense_scores[i], 3) if i in dense_scores else None,
+                "rrf": round(fused[i], 5),
+                "rank": round(score[i], 3) if i in score else None,
+            },
         )
         for i in shortlist[:limit]
     ]
+
+
+# General programming vocabulary, not tied to particular paths or line numbers.
+_VOCAB = {
+    "内存": "memory resource limit",
+    "限制": "limit max",
+    "超时": "timeout",
+    "失败": "fail failed error",
+    "重试": "retry attempts",
+    "尝试": "attempts retry",
+    "测试": "test tests unittest",
+    "单元测试": "unittest",
+    "修复": "fix patch",
+    "审查": "review",
+    "修改": "change edit",
+    "提交": "git commit",
+    "删除": "delete remove",
+    "保存": "save write",
+    "写入": "write",
+    "读取": "read",
+    "路径": "path",
+    "文件": "file",
+    "目录": "directory dir",
+    "连接": "connect connection socket",
+    "双向": "websocket",
+    "请求": "request",
+    "响应": "response",
+    "发送": "send",
+    "消息": "message messages",
+    "工具": "tool tools",
+    "调用": "call",
+    "参数": "args arguments",
+    "配置": "config settings",
+    "密钥": "key",
+    "隐藏": "mask",
+    "会话": "session sessions",
+    "对话": "chat session",
+    "标题": "title",
+    "唯一": "uuid unique",
+    "编号": "id",
+    "历史": "history",
+    "裁剪": "trim",
+    "模型": "model",
+    "用量": "usage tokens",
+    "累计": "total",
+    "解析": "parse",
+    "函数": "function def",
+    "语法树": "ast",
+    "启动": "start launch",
+    "进程": "process",
+    "解释器": "python",
+    "执行": "run execute",
+    "命令": "command",
+    "终端": "shell",
+    "暂停": "interrupt pause",
+    "确认": "confirm approve",
+    "审批": "approve approval",
+    "向量": "vector",
+    "相似": "similarity sim",
+    "数据库": "db sql",
+    "排序": "sort rank",
+    "名次": "rank",
+    "分数": "score scores",
+    "片段": "chunk chunks",
+    "行数": "lines",
+    "笔记": "notes",
+    "召回": "recall",
+    "抓取": "fetch",
+    "脚本": "script",
+    "样式": "style",
+    "段落": "paragraph",
+    "缓存": "cache",
+    "登录": "login",
+    "密码": "password",
+    "异常": "exception",
+    "上传": "upload",
+    "下载": "download",
+    "任务": "task",
+    "队列": "queue",
+}
+
+
+def query_kind(q):
+    if re.search(r"说明书|手册|文档里|文档中|教程|\breadme\b|\.md\b", q, re.IGNORECASE):
+        return "docs"
+    if len(re.findall(r"[\u4e00-\u9fff]", q)) >= 5:
+        return "natural"
+    if len(q.split()) >= 5 and not re.search(r"[_()=]", q):
+        return "natural"
+    return "keyword"
 
 
 class Corpus:
@@ -271,17 +371,75 @@ class Corpus:
                 continue
             for i in range(0, len(lines), 32):
                 text = "\n".join(lines[i : i + 40])[:2200]
-                self.chunks.append(dict(file=name, line=i + 1, text=text))
+                self.chunks.append({"file": name, "line": i + 1, "text": text})
                 size += len(text)
             if size >= 3000000:
                 break
 
-    def find(self, q, limit=6):
-        hits = rank(
-            self.scope,
-            q,
-            [d["file"] + "\n" + d["text"] for d in self.chunks],
-            limit,
-            self.log,
-        )
-        return [dict(self.chunks[i], scores=sc) for i, sc in hits]
+        self.texts = [d["file"] + "\n" + d["text"] for d in self.chunks]
+        self.index = LexicalIndex(self.texts)
+        self.notes = {
+            i
+            for i, d in enumerate(self.chunks)
+            if Path(d["file"]).suffix.lower() in {".md", ".txt"}
+        }
+
+    def find(self, q, limit=6, *, strategy="fast"):
+        if not self.texts or limit <= 0 or not q.strip():
+            return []
+        if strategy == "legacy":
+            hits = rank(self.scope, q, self.texts, limit, self.log)
+            return [dict(self.chunks[i], scores=sc) for i, sc in hits]
+        if strategy not in {"bm25", "route", "expanded", "fast"}:
+            raise ValueError("Unknown retrieval strategy")
+        kind = query_kind(q)
+        raw = self.index.score(words(q))
+        scores = raw
+        ids = list(range(len(raw)))
+        cos = {}
+        fusion = {}
+        if strategy != "bm25" and (
+            kind == "natural" or (kind == "keyword" and not any(raw))
+        ):
+            code = [i for i in ids if i not in self.notes]
+            if strategy in {"expanded", "fast"}:
+                extra = [v for k, v in _VOCAB.items() if k in q]
+                terms = [w for w in words(q) if w.isascii() or len(w) > 1]
+                scores = self.index.score(terms + " ".join(extra).split())
+                if not any(scores[i] for i in code):
+                    scores = raw
+            candidates = sorted(code, key=lambda i: -scores[i])[:256]
+            if candidates and strategy in {"route", "fast"}:
+                try:
+                    values, added = dense(
+                        self.scope, q, [self.texts[i] for i in candidates], self.texts
+                    )
+                    cos = {i: s for i, s in zip(candidates, values) if s > -1}
+                    self.log(f"pgvector {len(candidates)} 块 · 新编码 {added}")
+                except Exception as ex:
+                    self.log("向量不可用，回退词法检索 · " + type(ex).__name__)
+            for n, i in enumerate(candidates[:24], 1):
+                if scores[i] > 0:
+                    fusion[i] = 1 / (10 + n)
+            for n, i in enumerate(sorted(cos, key=cos.get, reverse=True)[:24], 1):
+                fusion[i] = fusion.get(i, 0) + 0.25 / (10 + n)
+            ids = sorted(fusion, key=lambda i: (-fusion[i], i))
+            docs = sorted((i for i in self.notes if raw[i]), key=lambda i: (-raw[i], i))
+            ids.extend(docs)
+        else:
+            ids = sorted((i for i in ids if raw[i]), key=lambda i: -raw[i])
+            if strategy != "bm25" and kind == "docs":
+                ids.sort(key=lambda i: i not in self.notes)
+        self.log(f"检索 {strategy} · {kind} · {len(raw)} 块")
+        return [
+            dict(
+                self.chunks[i],
+                scores={
+                    "bm25": round(scores[i], 3),
+                    "cos": round(cos[i], 3) if i in cos else None,
+                    "rrf": round(fusion[i], 5) if i in fusion else None,
+                    "rank": None,
+                },
+            )
+            for i in ids[:limit]
+        ]

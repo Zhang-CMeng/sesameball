@@ -1,0 +1,24 @@
+desktop/engine.py	166	RLIMIT_AS 限额	桌面版在哪里限制跑测试时能用的内存？
+desktop/engine.py	348	git commit --only	桌面端怎么保证提交时只带上批准的那个文件？
+desktop/engine.py	366	Ran 0 tests 停止重试	没找到任何单元测试时哪里决定不再自动修复？
+desktop/engine.py	447	wslpath -u	打开项目时怎样把盘符路径换成子系统里的路径？
+desktop/agent_flow.py	54	recalled cos 0.48	项目笔记进上下文前是怎么过滤低相关结果的？
+desktop/agent_flow.py	182	result.usage.total_tokens	开发角色每次请求后在哪里累计模型用量？
+desktop/agent_flow.py	301	tool_call_id payload	桌面开发助手怎样把工具结果和原始请求一一对应？
+desktop/agent_flow.py	338	review route revise	审查没通过后，哪个地方把修改意见退回开发角色？
+desktop/mcp_client.py	99	ast.walk ast.parse	仓库工具怎么解析源文件来列出函数名？
+desktop/desktop.py	230	proc.start wsl.exe	点击桌面窗口后是在哪里拉起后端解释器的？
+desktop/retrieval.py	206	pgvector SELECT sim DESC	从数据库按向量相似度取最接近的代码是在哪实现的？
+desktop/retrieval.py	223	fused 60 + n	关键词和语义两路的名次怎么折算成一个分数？
+desktop/retrieval.py	272	Corpus range len lines 32	长文件切成相互重叠的片段时每次前进多少行？
+server.py	85	DELETE FROM session_titles	从网页删除对话时在哪里清理自定义标题？
+server.py	124	api_create_session uuid4	网页端新会话的唯一编号怎么生成？
+server.py	145	api_get_config api_key 掩码	返回给浏览器的模型密钥在哪里隐藏了中间部分？
+server.py	188	websocket AIMessage msg_chunk	聊天接口第一次输出时如何保证只把助手消息推给前端？
+frontend/src/App.tsx	41	new WebSocket currentThreadId	浏览器在哪为选中的会话建立双向连接？
+src/sesameball/graph/builder.py	43	interrupt interrupt_payload	网页版执行有风险的工具前在哪里暂停等用户确认？
+src/sesameball/graph/builder.py	94	planner RetryPolicy max_attempts	网页端模型决策节点出错最多会尝试几次？
+src/sesameball/nodes/planner.py	93	trim_messages trimmed_messages	网页助手发给模型之前在哪里裁剪过长的对话历史？
+src/sesameball/tools/file_tools.py	85	run_command timeout 30	网页端执行终端命令卡住多久会超时？
+src/sesameball/tools/office_tools.py	57	doc.add_paragraph	生成文字文档时正文是在哪里插进去的？
+src/sesameball/tools/search_tools.py	38	web_fetch script.extract	抓网页时如何丢掉脚本和样式内容？
